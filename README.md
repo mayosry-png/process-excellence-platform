@@ -1,5 +1,7 @@
 # Business Process Excellence Platform
 
+![CI](https://github.com/mayosry-png/process-excellence-platform/actions/workflows/ci.yml/badge.svg)
+
 An application that analyses and monitors the lifecycle of a process inside an organisation: it imports the event log, measures how long each stage really takes, compares actual performance against the SLA, finds the bottlenecks, scores the risk of an SLA breach on open cases, and generates a report you can send to someone.
 
 The applied example shipped with it is a **document / contract review and approval cycle**:
