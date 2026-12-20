@@ -54,3 +54,18 @@ jobs:
           name: findings-html-${{ matrix.python-version }}
           path: /tmp/reports/findings.html
           if-no-files-found: error
+
+  docker:
+    name: docker image builds and runs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t process-excellence:ci .
+
+      - name: Run the demo inside the container
+        run: docker run --rm process-excellence:ci python scripts/run_demo.py --regenerate --out /tmp/reports
+
+      - name: Check the container produces a report
+        run: docker run --rm process-excellence:ci sh -c 'test -s /tmp/reports/findings.html && echo report-ok'

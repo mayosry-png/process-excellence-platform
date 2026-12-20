@@ -1,6 +1,6 @@
 # Business analysis report: process performance and bottlenecks
 
-Generated 2026-12-20T17:06:15 by the Business Process Excellence Platform.
+Generated 2026-12-20T17:10:07 by the Business Process Excellence Platform.
 
 ## Executive summary
 
@@ -8,7 +8,7 @@ Generated 2026-12-20T17:06:15 by the Business Process Excellence Platform.
 
 ## 1. Data and scope
 
-- Source: `/home/sandbox/proj/process-excellence-platform/data/sample_event_log.csv` (synthetic sample data)
+- Source: `sample_event_log.csv` (synthetic sample data)
 - Rows loaded: 7,499 of 7,499 read (0 duplicates dropped, 0 rejected)
 - Cases: 870 across 10 activities
 - Period: 2026-09-01 to 2026-11-29
@@ -36,8 +36,8 @@ Index definition: `0.4*SLA compliance + 0.3*first-pass yield + 0.3*min(100, touc
 
 | activity | occurrences | wait hours mean | service hours mean | total hours mean | sla target hours | within stage sla |
 |---|---|---|---|---|---|---|
-| Legal Review | 1025 | 4.46 | 5.07 | 9.53 | 8 | 0 |
-| Compliance Check | 994 | 0.17 | 1.99 | 2.16 | 4 | 1 |
+| Legal Review | 1025 | 4.46 | 5.07 | 9.53 | 8 | no |
+| Compliance Check | 994 | 0.17 | 1.99 | 2.16 | 4 | yes |
 | Business Approval | 864 | 0.04 | 1.49 | 1.53 | nan | nan |
 | Compliance Remediation | 128 | 0.19 | 2.51 | 2.7 | nan | nan |
 | Archival | 864 | 0.01 | 0.3 | 0.32 | nan | nan |
@@ -148,7 +148,7 @@ Highest-risk open cases:
 - **Legal Review is the constraint.** It accounts for 95% of all waiting time (4,571 hours over 869 cases, mean wait 4.5 h, p90 11.8 h). Its measured capacity is about 14.2 cases/day (3 people, 5.1 h average handling) against roughly 11.4 arrivals/day at that stage. Check whether adding a reviewer, splitting the review by contract type, or removing the queue step before it moves the number.
 - **Rework on Legal Review affects 15% of cases** (132 cases, 156 extra passes, roughly 1,486 extra hours at current wait and handling times). The cheapest fix is usually upstream: the reason the case comes back (missing document, wrong template) rather than the loop itself.
 - **SLA compliance is 81.7%** (158 of 864 completed cases missed the 24 h target). Median cycle time is 15.6 h and p90 is 29.5 h, so the tail, not the average, is what breaks the promise.
-- **Only 69% of elapsed time is hands-on work** (target 25%). The rest is queueing: process design and staffing decisions, not effort, are what the cycle time responds to.
+- **69% of elapsed time is hands-on work**, above the 25% reference: this process is dominated by doing the work rather than waiting for it, so the lever is capacity and handling time at the constrained stage.
 
 ## 8. Limits of this analysis
 

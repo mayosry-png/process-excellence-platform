@@ -168,8 +168,9 @@ def stage_summary(events: pd.DataFrame, settings: Settings) -> pd.DataFrame:
     if settings.stage_sla_hours:
         targets = stage.index.map(settings.stage_sla_hours).astype(float)
         stage["sla_target_hours"] = targets
-        stage["within_stage_sla"] = np.where(
-            pd.notna(targets), stage["total_hours_mean"] <= targets, np.nan
+        within = np.where(pd.notna(targets), stage["total_hours_mean"] <= targets, None)
+        stage["within_stage_sla"] = pd.Series(within, index=stage.index, dtype=object).map(
+            {True: "yes", False: "no"}
         )
     stage = stage.round(3).sort_values("wait_hours_total", ascending=False)
     return stage.reset_index().rename(columns={ACT: "activity"})

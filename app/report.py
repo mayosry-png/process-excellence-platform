@@ -230,12 +230,20 @@ def recommendations(bundle: dict) -> list[str]:
         )
 
     perf = measure["performance"]
-    if perf.get("touch_time_ratio_pct") is not None:
-        notes.append(
-            f"**Only {perf['touch_time_ratio_pct']:.0f}% of elapsed time is hands-on work** "
-            f"(target {perf['touch_time_target_pct']:.0f}%). The rest is queueing: process design and staffing decisions, "
-            "not effort, are what the cycle time responds to."
-        )
+    touch = perf.get("touch_time_ratio_pct")
+    if touch is not None:
+        reference = perf.get("touch_time_target_pct", 25)
+        if touch < reference:
+            notes.append(
+                f"**Only {touch:.0f}% of elapsed time is hands-on work** (reference {reference:.0f}%). "
+                "The rest is queueing, so process design and staffing, not effort, are what the cycle time responds to."
+            )
+        else:
+            notes.append(
+                f"**{touch:.0f}% of elapsed time is hands-on work**, above the {reference:.0f}% reference: "
+                "this process is dominated by doing the work rather than waiting for it, so the lever is capacity "
+                "and handling time at the constrained stage."
+            )
 
     scores = bundle.get("risk", {}).get("scores")
     if scores is not None and not scores.empty:
@@ -300,7 +308,7 @@ def build_markdown(bundle: dict) -> str:
     lines.append("## 1. Data and scope")
     lines.append("")
     lines.append(
-        f"- Source: `{ingest['source']}`"
+        f"- Source: `{str(ingest['source']).split('/')[-1]}`"
         f"{' (synthetic sample data)' if ingest.get('synthetic') else ''}\n"
         f"- Rows loaded: {ingest['events']:,} of {ingest['rows_read']:,} read"
         f" ({ingest['duplicates']} duplicates dropped, {ingest['rejected']} rejected)\n"
