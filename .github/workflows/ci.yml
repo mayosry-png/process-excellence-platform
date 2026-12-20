@@ -64,8 +64,18 @@ jobs:
       - name: Build the image
         run: docker build -t process-excellence:ci .
 
-      - name: Run the demo inside the container
-        run: docker run --rm process-excellence:ci python scripts/run_demo.py --regenerate --out /tmp/reports
+      - name: Run the demo and check the report in the same container
+        run: |
+          docker run --rm process-excellence:ci sh -c \
+            'python scripts/run_demo.py --regenerate --out /tmp/reports && test -s /tmp/reports/findings.html && test -s /tmp/reports/findings.md && echo report-ok'
 
-      - name: Check the container produces a report
-        run: docker run --rm process-excellence:ci sh -c 'test -s /tmp/reports/findings.html && echo report-ok'
+      - name: Start the API in the container and check its health
+        run: |
+          docker run -d --name pe-api -p 8000:8000 process-excellence:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/health > /tmp/health.json; then break; fi
+            sleep 2
+          done
+          cat /tmp/health.json
+          python -c "import json;d=json.load(open('/tmp/health.json'));assert d['status']=='ok'"
+          docker rm -f pe-api
