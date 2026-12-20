@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PEP_DB_PATH: /data/process.db
+      PEP_SLA_HOURS: "24"
+      PEP_STAGE_SLA: "Legal Review=8,Compliance Check=4"
+    volumes:
+      - ./data:/data
+      - ./reports:/app/reports
+    restart: unless-stopped
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "app/dashboard.py", "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true"]
+    ports:
+      - "8501:8501"
+    environment:
+      PEP_DB_PATH: /data/process.db
+      PEP_SLA_HOURS: "24"
+      PEP_STAGE_SLA: "Legal Review=8,Compliance Check=4"
+    volumes:
+      - ./data:/data
+      - ./reports:/app/reports
+    depends_on:
+      - api
+    restart: unless-stopped
